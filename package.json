@@ -1,0 +1,31 @@
+{
+  "name": "tripathiabhishek01n.github.io",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite --port 4150",
+    "build": "vite build",
+    "preview": "vite preview --port 4151",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "og": "node scripts/render-og.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/anybody": "^6.0.1",
+    "@fontsource-variable/instrument-sans": "^6.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "author": "Abhishek Tripathi (https://github.com/tripathiabhishek01n)"
+}
