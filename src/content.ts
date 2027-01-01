@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Abhishek Tripathi. MIT License.
 // Everything personal or project-specific on the page lives in this file.
 
-export type ProjectId = 'syncline' | 'pagewise' | 'relayq' | 'citewell';
+export type ProjectId = 'tiltpage' | 'syncline' | 'pagewise' | 'relayq' | 'citewell';
 
 export interface Project {
   id: ProjectId;
@@ -35,7 +35,7 @@ export const person: Person = {
   name: 'Abhishek Tripathi',
   role: 'Full-stack developer',
   intro:
-    'I build web software from the storage engine up to the last button. These four projects run right here, so press things.',
+    'I build websites and fix their bugs, down to the database. All five projects run here, so press things.',
   site: 'https://tripathiabhishek01n.github.io/',
   github: 'https://github.com/tripathiabhishek01n',
   handle: 'tripathiabhishek01n',
@@ -53,6 +53,15 @@ const links = (id: ProjectId) => ({
 });
 
 export const projects: readonly Project[] = [
+  {
+    ...links('tiltpage'),
+    short: 'Websites, flat and in 3D',
+    what: 'A visual website builder. Lay a page out flat, then tilt it into separate 3D layers to see what sits on top of what. Bugs are marked on the element that causes them, with a one-click fix, and the result exports as clean HTML and CSS.',
+    hardTitle: 'One page, seen two ways',
+    hard: 'The flat canvas, the 3D layers and the exported files must never disagree about the page. The bug checker has the same duty: it has to name the exact element at fault, and its fix must hold in every view.',
+    stack: ['TypeScript', 'React', 'Three.js', 'Node.js', 'SQLite'],
+    shotAlt: 'The tiltpage builder with a sample web page tilted into 3D layers',
+  },
   {
     ...links('syncline'),
     short: 'Offline edits that merge',

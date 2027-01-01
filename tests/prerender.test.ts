@@ -28,7 +28,7 @@ test('the front page carries all of its content without JavaScript', () => {
     for (const part of [p.what, p.hardTitle, p.hard, p.shot, `href="${p.live}"`, `href="${p.source}"`]) expect(page).toContain(part);
   }
   for (const x of practice) expect(page).toContain(x.text);
-  expect(page.match(/<svg[^>]*><g /g)).toHaveLength(4);
+  expect(page.match(/<svg[^>]*><g /g)).toHaveLength(5);
 });
 
 test('the email comes first in the contact section and GitHub second', () => {

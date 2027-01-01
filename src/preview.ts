@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Abhishek Tripathi. MIT License.
-// Click-to-load demos. Nothing is requested from the four projects until asked.
+// Click-to-load demos. Nothing is requested from the projects until asked.
 
 const SLOW = 12_000;
 

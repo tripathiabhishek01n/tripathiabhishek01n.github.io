@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Abhishek Tripathi. MIT License.
 import type { ProjectId } from './content.ts';
 import { minis, type Frame, type Player } from './minis/index.ts';
-import { currentQuestion } from './minis/citewell.ts';
 import { createPatcher } from './minis/scene.ts';
 import { setUpPreviews } from './preview.ts';
 
@@ -56,11 +55,16 @@ function setUpStage(root: HTMLElement): Stage {
 
   const input = root.querySelector('input');
   input?.addEventListener('focus', () => input.select());
-  const act = (action: string) => {
+  const act = (action: string, announce = true) => {
     if (stage.busy) clearTimeout(stage.timer);
     stage.heldUntil = Date.now() + 5000;
-    show(stage, stage.frame.act(action, input?.value ?? ''), true);
+    const inside = root.contains(document.activeElement);
+    show(stage, stage.frame.act(action, input?.value ?? ''), announce);
+    // A mark that was just fixed is gone; keep a keyboard visitor in the same field.
+    if (inside && !root.contains(document.activeElement)) root.querySelector<HTMLElement>('.controls button')?.focus();
   };
+  // A slider already speaks its own value, so its changes are not announced twice.
+  if (input?.type === 'range') input.addEventListener('input', () => act('tilt', false));
   root.addEventListener('submit', (e) => {
     e.preventDefault();
     act((e.submitter as HTMLElement | null)?.dataset.act ?? '');
@@ -121,12 +125,9 @@ function beat(): void {
   if (inUse) return nextBeat(500);
   stepsLeft--;
   show(stage, stage.frame.auto(), false);
-  if (stage.root.dataset.mini === 'citewell') {
-    autoQuestion++;
-    stage.root.querySelector('input')!.value = currentQuestion(autoQuestion);
-  }
+  const input = stage.root.querySelector('input');
+  if (input && stage.frame.value !== undefined) input.value = stage.frame.value;
 }
-let autoQuestion = 0;
 
 const seen = new IntersectionObserver(
   (entries) => {

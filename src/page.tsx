@@ -6,9 +6,18 @@ import { person, practice, projects, type Person, type Project, type ProjectId }
 import { minis } from './minis/index.ts';
 import { questions } from './minis/citewell.ts';
 
-const nameParts = ['Abhi', 'shek', 'Trip', 'athi'];
+/** Four letters to a colour. The fifth project has the wide field above the name. */
+const nameParts = [['Abhi', 'syncline'], ['shek', 'pagewise'], ['Trip', 'relayq'], ['athi', 'citewell']] as const;
+const [lead, ...columns] = projects;
 
 const controls: Record<ProjectId, React.ReactNode> = {
+  tiltpage: (
+    <>
+      <label>Tilt <input type="range" min={0} max={100} step={5} defaultValue={100} /></label>
+      <button type="button" data-act="spoil">Break</button>
+      <button type="button" data-act="fix">Fix</button>
+    </>
+  ),
   syncline: (
     <button type="button" data-act="merge">Merge the copies</button>
   ),
@@ -34,6 +43,7 @@ const controls: Record<ProjectId, React.ReactNode> = {
 };
 
 const drawings: Record<ProjectId, string> = {
+  tiltpage: 'A small web page tilted so its parts separate into layers, with a red mark on a broken one',
   syncline: 'Two copies of a stack of four cards, edited separately and then merged',
   pagewise: 'A small B+ tree with the path from the root to a leaf lit up',
   relayq: 'Numbered jobs moving down three lanes, with failed ones waiting to retry',
@@ -52,7 +62,7 @@ function Field({ project }: { project: Project }) {
       <div className="stage">
         <svg
           viewBox={`0 0 ${mini.size.join(' ')}`}
-          role={id === 'syncline' ? 'group' : 'img'}
+          role={id === 'syncline' || id === 'tiltpage' ? 'group' : 'img'}
           aria-label={drawings[id]}
           dangerouslySetInnerHTML={{ __html: mini.still }}
         />
@@ -101,9 +111,18 @@ const Links = ({ p }: { p: Project }) => (
 
 const Title = ({ p }: { p: Project }) => <h2 className="title" id={`t-${p.id}`}><span>{p.id}</span></h2>;
 
-/** Same facts, four different arrangements. The name always comes first in reading order;
+/** Same facts, five different arrangements. The name always comes first in reading order;
     the wide layouts in styles.css move it. */
 const arrangements: Record<ProjectId, (p: Project) => React.ReactNode> = {
+  tiltpage: (p) => (
+    <>
+      <Title p={p} />
+      <Preview project={p} />
+      <div className="side"><What p={p} /><Links p={p} /></div>
+      <Hard p={p} />
+      <Stack p={p} />
+    </>
+  ),
   syncline: (p) => (
     <>
       <Title p={p} />
@@ -165,24 +184,27 @@ export function Contact({ who }: { who: Person }) {
 function Home() {
   return (
     <>
-      <a className="skip" href="#syncline">Skip to the projects</a>
+      <a className="skip" href="#tiltpage">Skip to the projects</a>
       <main>
         <div className="poster">
           <h1>
             <span className="sr">{person.name}</span>
-            {nameParts.map((part, i) => (
-              <span key={part} className={`part ${projects[i]!.id}`} aria-hidden="true">{part}</span>
+            {nameParts.map(([part, id]) => (
+              <span key={part} className={`part ${id}`} aria-hidden="true">{part}</span>
             ))}
           </h1>
-          <div className="strip">
-            <p className="role">{person.role}</p>
-            <p className="intro">{person.intro}</p>
-            <p className="tools">
-              <a href={person.github}>GitHub</a>
-              <button type="button" id="motion" aria-pressed="false">Pause motion</button>
-            </p>
+          <div className="top">
+            <div className="strip">
+              <p className="role">{person.role}</p>
+              <p className="intro">{person.intro}</p>
+              <p className="tools">
+                <a href={person.github}>GitHub</a>
+                <button type="button" id="motion" aria-pressed="false">Pause motion</button>
+              </p>
+            </div>
+            <Field project={lead!} />
           </div>
-          {projects.map((p) => <Field key={p.id} project={p} />)}
+          {columns.map((p) => <Field key={p.id} project={p} />)}
         </div>
         <p className="sr" id="live" role="status" />
 
@@ -203,7 +225,7 @@ function Home() {
         <Contact who={person} />
       </main>
       <footer>
-        <p>The four colours are the four projects. <a href={`${person.github}/tripathiabhishek01n.github.io`}>Read the source of this page</a></p>
+        <p>The five colours are the five projects. <a href={`${person.github}/tripathiabhishek01n.github.io`}>Read the source of this page</a></p>
       </footer>
     </>
   );
@@ -220,7 +242,7 @@ function Missing() {
       </h1>
       <div className="help">
         <p className="role">There is no page here</p>
-        <p>The address may have a typo, or the page may have moved. The four projects are still where they were.</p>
+        <p>The address may have a typo, or the page may have moved. The five projects are still where they were.</p>
         <p className="links"><a className="go" href="/">Go to the front page</a></p>
         <ul>{projects.map((p) => <li key={p.id}><a href={p.live}>{p.id}</a>: {p.short}</li>)}</ul>
       </div>

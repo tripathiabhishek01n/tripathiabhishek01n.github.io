@@ -56,6 +56,8 @@ function wrap(source: string, size: number, width: number, heavy: boolean, sente
 
 const longest = list.reduce((a, b) => (b.text.length > a.text.length ? b : a)).text;
 
+const currentQuestion = (step: number) => questions[step % questions.length]!;
+
 function ask(s: State, question: string): State {
   if (question.trim() === '') return { ...s, say: 'Type a question about the page.' };
   return { ...s, hit: answer(list, question), stage: 0, say: 'Reading the page.' };
@@ -120,6 +122,7 @@ export const citewell: Mini<State> = {
   },
 
   say: (s) => s.say,
+  value: (s) => currentQuestion(s.step),
 
   act: (s, action, input) => (action === 'ask' ? ask(s, input) : s),
 
@@ -139,5 +142,3 @@ export const citewell: Mini<State> = {
   rest: 2600,
 };
 
-/** The question the self-running demo is on, so the page can show it in the box. */
-export const currentQuestion = (step: number) => questions[step % questions.length]!;

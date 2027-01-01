@@ -21,6 +21,14 @@
   descent-override: 24.7%;
   line-gap-override: 0%;
 }
+@font-face {
+  font-family: 'Display fallback';
+  src: local('Arial Bold'), local('Arial');
+  size-adjust: 103.3%;
+  ascent-override: 77%;
+  descent-override: 23.2%;
+  line-gap-override: 0%;
+}
 
 :root {
   --ink: #15130f;
@@ -28,6 +36,7 @@
   --cobalt: #2346ff;
   --yellow: #ffc917;
   --pink: #ff8fb8;
+  --green: #14c38e;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --gut: clamp(16px, 2.8vw, 48px);
   color: var(--ink);
@@ -49,6 +58,7 @@ button { cursor: pointer; }
 .skip:focus { top: 12px; }
 html:not(.js) :is(.controls, .load, #motion, #copy, .preview [role='status']) { display: none; }
 
+.tiltpage { --field: var(--green); --on: var(--ink); --off: #fff; }
 .syncline { --field: var(--vermilion); --on: var(--ink); --off: #fff; }
 .pagewise { --field: var(--cobalt); --on: #fff; --off: var(--ink); }
 .relayq { --field: var(--yellow); --on: var(--ink); --off: #fff; }
@@ -64,10 +74,11 @@ html:not(.js) :is(.controls, .load, #motion, #copy, .preview [role='status']) { 
    they hold at every screen size. Resting, stretched and squeezed are the three states. */
 .part {
   display: block;
+  min-width: 0; /* a wide fallback letter must not push its column */
   overflow: clip;
   white-space: nowrap;
   text-align: center;
-  font-family: 'Anybody', 'Arial Narrow', sans-serif;
+  font-family: 'Anybody', 'Display fallback', sans-serif;
   font-weight: var(--w, 900);
   font-stretch: var(--s);
   line-height: 1;
@@ -82,15 +93,15 @@ html:not(.js) :is(.controls, .load, #motion, #copy, .preview [role='status']) { 
 h1 { display: grid; grid-template-columns: 1fr 1fr; font-size: 30cqw; }
 
 .strip { padding: 20px var(--gut) 24px; display: grid; gap: 10px; }
-.role { font-family: 'Anybody', sans-serif; font-weight: 800; font-size: 1.5rem; line-height: 1.1; font-stretch: 118%; }
+.role { font-family: 'Anybody', 'Display fallback', sans-serif; font-weight: 800; font-size: min(1.5rem, 6.4cqw); line-height: 1.1; font-stretch: 104%; white-space: nowrap; }
 .intro { max-width: 34em; }
 .tools { display: flex; gap: 20px; align-items: center; }
 .tools a, .tools button { min-height: 44px; display: inline-flex; align-items: center; font-weight: 600; }
 .tools button { background: none; text-decoration: underline 2px; text-underline-offset: 0.18em; }
 
 .field { min-width: 0; padding: 20px var(--gut) 24px; display: grid; grid-template-rows: auto minmax(300px, 1fr) auto auto; gap: 12px; }
-.field header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; white-space: nowrap; overflow: hidden; }
-.field h2 { font-family: 'Anybody', sans-serif; font-weight: 850; font-size: 1.75rem; line-height: 1.2; font-stretch: 100%; }
+.field header { white-space: nowrap; overflow: hidden; }
+.field h2 { font-family: 'Anybody', 'Display fallback', sans-serif; font-weight: 850; font-size: 1.75rem; line-height: 1.2; font-stretch: 100%; }
 .field h2 a { text-decoration: none; display: inline-block; padding: 5px 0; }
 .field h2 a:hover { text-decoration: underline 4px; }
 .stage { position: relative; min-width: 0; height: 330px; }
@@ -111,24 +122,33 @@ h1 { display: grid; grid-template-columns: 1fr 1fr; font-size: 30cqw; }
 .pagewise .controls button { background: #fff; color: var(--ink); }
 .controls button:hover, .links .go:hover, .load:hover { background: var(--off); color: var(--on); }
 .controls input { min-height: 46px; min-width: 0; flex: 1; padding: 8px 12px; background: #fff; color: var(--ink); }
+.controls label { display: flex; align-items: center; gap: 10px; font-weight: 650; flex: 1; min-width: 0; max-width: 260px; }
+.controls input[type='range'] { padding: 0; background: none; accent-color: var(--ink); width: 0; cursor: pointer; }
 .controls input.short { flex: 0 1 64px; text-align: center; }
 
 @media (min-width: 720px) {
   h1 { grid-template-columns: repeat(4, 1fr); font-size: 15cqw; }
   .strip { grid-template-columns: auto 1fr auto; gap: 8px 40px; align-items: center; padding-block: 18px; }
-  .role { font-size: 1.75rem; }
+  .role { font-size: 1.75rem; font-stretch: 118%; }
+}
+
+/* The lead field is wide, so its drawing sits beside the text. */
+@media (min-width: 720px) {
+  .top .field { grid-template-columns: 330px 1fr; grid-template-rows: auto auto auto; align-content: space-between; column-gap: 28px; padding-top: 14px; }
+  .top .stage { grid-area: 1 / 2 / 4 / 3; height: auto; min-height: 176px; }
+  .top .controls { grid-column: 1; }
 }
 
 @media (min-width: 720px) and (max-width: 1199px) {
   .strip { grid-template-columns: 1fr auto; }
   .intro { grid-row: 2; grid-column: 1 / -1; }
   .poster { grid-template-columns: var(--c1, 1fr) var(--c2, 1fr); transition: grid-template-columns 0.6s var(--ease); }
-  h1, .strip { grid-column: 1 / -1; }
-  .poster:has(.field:nth-of-type(odd) :focus-visible) { --c1: 1.24fr; --c2: 0.76fr; }
-  .poster:has(.field:nth-of-type(even) :focus-visible) { --c1: 0.76fr; --c2: 1.24fr; }
+  h1, .top { grid-column: 1 / -1; }
+  .poster:has(:is(.field.syncline, .field.relayq) :focus-visible) { --c1: 1.24fr; --c2: 0.76fr; }
+  .poster:has(:is(.field.pagewise, .field.citewell) :focus-visible) { --c1: 0.76fr; --c2: 1.24fr; }
   @media (hover: hover) {
-    .poster:has(.field:nth-of-type(odd):hover) { --c1: 1.24fr; --c2: 0.76fr; }
-    .poster:has(.field:nth-of-type(even):hover) { --c1: 0.76fr; --c2: 1.24fr; }
+    .poster:has(:is(.field.syncline, .field.relayq):hover) { --c1: 1.24fr; --c2: 0.76fr; }
+    .poster:has(:is(.field.pagewise, .field.citewell):hover) { --c1: 0.76fr; --c2: 1.24fr; }
   }
 }
 
@@ -140,9 +160,14 @@ h1 { display: grid; grid-template-columns: 1fr 1fr; font-size: 30cqw; }
     grid-template-rows: auto auto 1fr;
     transition: grid-template-columns var(--t) var(--ease);
   }
-  .strip { grid-row: 1; grid-column: 1 / -1; padding-block: 14px; }
+  .top { grid-row: 1; grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 3fr; }
+  .strip { grid-template-columns: 1fr; align-content: space-between; gap: 6px; padding: 16px 16px 6px var(--gut); }
+  .top .role { font-size: 1.95cqw; font-stretch: 70%; white-space: nowrap; }
+  .intro { line-height: 1.4; }
   h1 { grid-row: 2; grid-column: 1 / -1; grid-template-columns: subgrid; }
-  .field { grid-row: 3; padding: 10px 20px 22px; }
+  .field { padding: 10px 20px 16px; gap: 10px; grid-template-rows: auto minmax(280px, 1fr) auto auto; }
+  .poster > .field { grid-row: 3; }
+  .poster .top .field { grid-template-rows: auto auto auto; }
   .stage { height: auto; }
   .part { transition: font-stretch var(--t) var(--ease), font-weight var(--t) var(--ease); }
 
@@ -163,6 +188,11 @@ h1 { display: grid; grid-template-columns: 1fr 1fr; font-size: 30cqw; }
   .poster:has(.field.citewell :focus-visible) .part.citewell { --s: var(--wide); --w: 900; }
 }
 
+/* On a laptop screen the pictures give up some height so the controls stay above the fold. */
+@media (min-width: 1200px) and (max-height: 960px) {
+  .poster > .field { padding-block: 4px 12px; gap: 6px; grid-template-rows: auto minmax(236px, 1fr) auto auto; }
+}
+
 @media (min-width: 1200px) and (hover: hover) {
   .poster:has(.syncline:hover) { --c1: 1.78fr; --c2: 0.74fr; --c3: 0.74fr; --c4: 0.74fr; }
   .poster:has(.pagewise:hover) { --c1: 0.74fr; --c2: 1.78fr; --c3: 0.74fr; --c4: 0.74fr; }
@@ -179,9 +209,9 @@ h1 { display: grid; grid-template-columns: 1fr 1fr; font-size: 30cqw; }
 
 .project { container-type: inline-size; overflow: clip; }
 .inner { padding: 48px var(--gut) 56px; display: grid; gap: 28px; }
-.title { font-family: 'Anybody', sans-serif; font-weight: 900; font-size: 21cqw; line-height: 0.95; white-space: nowrap; }
+.title { font-family: 'Anybody', 'Display fallback', sans-serif; font-weight: 900; font-size: 21cqw; line-height: 0.95; white-space: nowrap; }
 .title span { display: block; }
-.project h3 { font-family: 'Anybody', sans-serif; font-weight: 800; font-size: 1.5rem; line-height: 1.15; font-stretch: 100%; margin-bottom: 0.5em; text-wrap: balance; }
+.project h3 { font-family: 'Anybody', 'Display fallback', sans-serif; font-weight: 800; font-size: 1.5rem; line-height: 1.15; font-stretch: 100%; margin-bottom: 0.5em; text-wrap: balance; }
 .project p { max-width: 36em; }
 .what { font-size: 1.25rem; line-height: 1.4; font-weight: 500; }
 .side { min-width: 0; display: grid; gap: 24px; align-content: start; }
@@ -216,6 +246,10 @@ mark { background: var(--ink); color: var(--pink); padding: 0.02em 0.16em 0.06em
 @media (min-width: 960px) {
   .inner { padding-block: 72px 80px; column-gap: clamp(28px, 4cqw, 64px); row-gap: 36px; }
 
+  /* The demo at nearly full width, then three columns of text under it. */
+  .project.tiltpage .inner { grid-template-columns: 5fr 4fr 3fr; }
+  .project.tiltpage :is(.title, .preview) { grid-column: 1 / -1; }
+
   .project.syncline .inner { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
   .project.syncline .title { grid-column: 1 / -1; }
 
@@ -244,7 +278,7 @@ mark { background: var(--ink); color: var(--pink); padding: 0.02em 0.16em 0.06em
   .project.citewell .title { font-size: 9.4cqw; }
 }
 
-/* The first title widens as it scrolls in, where the browser can do it off the script. */
+/* The syncline title widens as it scrolls in, where the browser can do it off the script. */
 @media (min-width: 960px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .project.syncline .title span { animation: widen linear both; animation-timeline: view(); animation-range: entry 20% cover 38%; }
@@ -252,12 +286,18 @@ mark { background: var(--ink); color: var(--pink); padding: 0.02em 0.16em 0.06em
   }
 }
 
+/* Everything here is a stack of flat sheets, one behind the other. */
+.project.tiltpage { --sheets: 10px 10px 0 #fff, 13px 13px 0 var(--ink), 23px 23px 0 var(--cobalt), 26px 26px 0 var(--ink); }
+.project.tiltpage .title { font-stretch: 100%; font-size: 19.4cqw; text-shadow: 0.022em 0.022em 0 #fff, 0.044em 0.044em 0 var(--ink); }
+.project.tiltpage .frame { box-shadow: var(--sheets); margin-right: 26px; outline: 3px solid; }
+.project.tiltpage figcaption { padding-top: 28px; }
+
 /* ---------- Closing ---------- */
 
 .practice { padding: 72px var(--gut); display: grid; gap: 36px; }
-.practice h2, .contact h2 { font-family: 'Anybody', sans-serif; font-weight: 850; font-size: clamp(2.2rem, 6vw, 5.5rem); line-height: 1; font-stretch: 60%; }
+.practice h2, .contact h2 { font-family: 'Anybody', 'Display fallback', sans-serif; font-weight: 850; font-size: clamp(2.2rem, 6vw, 5.5rem); line-height: 1; font-stretch: 60%; }
 .practice dl { display: grid; gap: 28px 48px; }
-.practice dt { font-family: 'Anybody', sans-serif; font-weight: 800; font-size: 1.375rem; line-height: 1.2; margin-bottom: 6px; }
+.practice dt { font-family: 'Anybody', 'Display fallback', sans-serif; font-weight: 800; font-size: 1.375rem; line-height: 1.2; margin-bottom: 6px; }
 .practice dd { max-width: 34em; }
 @media (min-width: 960px) {
   .practice { grid-template-columns: 4fr 8fr; }
@@ -265,27 +305,27 @@ mark { background: var(--ink); color: var(--pink); padding: 0.02em 0.16em 0.06em
 }
 .contact { padding: 24px var(--gut) 72px; container-type: inline-size; }
 .contact h2 { margin-bottom: 14px; }
-.handle { font-family: 'Anybody', sans-serif; font-weight: 900; font-size: 12.8cqw; line-height: 1.15; font-stretch: 60%; display: inline-block; text-decoration-thickness: 0.05em; }
+.handle { font-family: 'Anybody', 'Display fallback', sans-serif; font-weight: 900; font-size: 12.8cqw; line-height: 1.15; font-stretch: 60%; display: inline-block; text-decoration-thickness: 0.05em; }
 .handle:hover { background: var(--yellow); }
 .mail { font-size: 9.8cqw; font-stretch: 50%; white-space: nowrap; }
 #copy { min-height: 46px; min-width: 13.5em; padding: 10px 16px; margin-block: 16px 20px; font-weight: 650; background: var(--ink); color: #fff; }
 #copy:hover { background: var(--yellow); color: var(--ink); }
 .extra { display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: 1.25rem; font-weight: 600; }
 .extra a { min-height: 44px; display: inline-flex; align-items: center; }
-footer { padding: 20px var(--gut) 24px; border-top: 20px solid; border-image: linear-gradient(90deg, var(--vermilion) 25%, var(--cobalt) 0 50%, var(--yellow) 0 75%, var(--pink) 0) 20; }
+footer { padding: 20px var(--gut) 24px; border-top: 20px solid; border-image: linear-gradient(90deg, var(--green) 20%, var(--vermilion) 0 40%, var(--cobalt) 0 60%, var(--yellow) 0 80%, var(--pink) 0) 20; }
 footer a { display: inline-block; padding-block: 10px; }
 
 /* ---------- 404 ---------- */
 
 .missing { min-height: 100svh; display: grid; grid-template-rows: 1fr auto; container-type: inline-size; }
 .missing h1 { grid-area: 1 / 1; font-size: inherit; grid-template-columns: 1fr; }
-.digits { display: grid; grid-template-columns: 1fr 1.7fr 0.75fr 1.2fr; font-family: 'Anybody', sans-serif; font-weight: 900; font-size: clamp(150px, 38cqw, 66svh); line-height: 1; }
+.digits { display: grid; grid-template-columns: 1fr 1.7fr 0.75fr 1.2fr; font-family: 'Anybody', 'Display fallback', sans-serif; font-weight: 900; font-size: clamp(150px, 38cqw, 66svh); line-height: 1; }
 .digits span { display: grid; place-items: end center; overflow: clip; padding-bottom: 0.04em; }
 .digits .syncline { font-stretch: 60%; }
 .digits .pagewise { font-stretch: 120%; }
 .digits .relayq { font-stretch: 50%; }
 .digits .citewell { font-stretch: 90%; }
-.missing .help { --on: var(--ink); --field: #fff; --off: var(--yellow); padding: 28px var(--gut) 36px; display: grid; gap: 14px 48px; }
+.missing .help { --on: var(--ink); --field: var(--green); --off: #fff; background: var(--green); padding: 28px var(--gut) 36px; display: grid; gap: 14px 48px; }
 .missing ul { list-style: none; }
 .missing li a { font-weight: 650; display: inline-block; padding-block: 8px; }
 @media (min-width: 960px) {

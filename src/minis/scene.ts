@@ -10,6 +10,8 @@ export interface Shape {
   svg: string;
   /** Where a shape that has just appeared should travel from. */
   from?: { x: number; y: number };
+  /** The a, b, c, d of a CSS matrix, for a shape that leans or turns. */
+  matrix?: readonly [number, number, number, number];
   cls?: string;
   opacity?: number;
   /** Makes the shape a button. */
@@ -26,6 +28,8 @@ export interface Mini<S> {
   size: readonly [number, number];
   scene(state: S, w: number, h: number): Shape[];
   say(state: S): string;
+  /** What the field's own input should show while the drawing runs by itself. */
+  value?(state: S): string;
   /** Something the visitor did. */
   act(state: S, action: string, input: string): S;
   /** The next automatic step of whatever is under way, or null when settled. */
@@ -49,12 +53,15 @@ export const rect = (x: number, y: number, w: number, h: number, fill: string, e
 export const text = (x: number, y: number, size: number, value: string, extra = '') =>
   `<text x="${n(x)}" y="${n(y)}" font-size="${n(size)}" ${extra}>${escape(value)}</text>`;
 
-const place = (x: number, y: number) => `translate(${n(x)}px, ${n(y)}px)`;
+const place = ({ x, y }: { x: number; y: number }, matrix?: Shape['matrix']) =>
+  matrix
+    ? `matrix(${matrix.map((v) => Math.round(v * 1000) / 1000).join()},${n(x)},${n(y)})`
+    : `translate(${n(x)}px, ${n(y)}px)`;
 
 export function renderScene(shapes: readonly Shape[]): string {
   return shapes
     .map((s) => {
-      const style = `transform:${place(s.x, s.y)}${s.opacity === undefined ? '' : `;opacity:${s.opacity}`}`;
+      const style = `transform:${place(s, s.matrix)}${s.opacity === undefined ? '' : `;opacity:${s.opacity}`}`;
       const button = s.action
         ? ` role="button" tabindex="0" data-act="${escape(s.action)}" aria-label="${escape(s.label ?? '')}"`
         : s.tap
@@ -87,7 +94,7 @@ export function createPatcher(svg: SVGSVGElement): (shapes: readonly Shape[]) =>
         entry = { node, svg: '' };
         live.set(shape.key, entry);
         if (shape.from) {
-          node.style.transform = place(shape.from.x, shape.from.y);
+          node.style.transform = place(shape.from, shape.matrix);
           travelling.push(shape);
         }
       }
@@ -109,12 +116,12 @@ export function createPatcher(svg: SVGSVGElement): (shapes: readonly Shape[]) =>
         node.setAttribute('aria-label', shape.label ?? '');
       } else if (shape.tap) node.dataset.act = shape.tap;
       else delete node.dataset.act;
-      if (!travelling.includes(shape)) node.style.transform = place(shape.x, shape.y);
+      if (!travelling.includes(shape)) node.style.transform = place(shape, shape.matrix);
     }
 
     if (travelling.length > 0) {
       svg.getBoundingClientRect(); // commit the starting places before leaving them
-      for (const s of travelling) live.get(s.key)!.node.style.transform = place(s.x, s.y);
+      for (const s of travelling) live.get(s.key)!.node.style.transform = place(s, s.matrix);
     }
   };
 }

@@ -9,8 +9,8 @@ const pngSize = (png: Buffer) => {
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
 };
 
-test('there are four projects with distinct ids', () => {
-  expect(projects.map((p) => p.id)).toEqual(['syncline', 'pagewise', 'relayq', 'citewell']);
+test('there are five projects, tiltpage first, with distinct ids', () => {
+  expect(projects.map((p) => p.id)).toEqual(['tiltpage', 'syncline', 'pagewise', 'relayq', 'citewell']);
 });
 
 test.each(projects)('$id has working-format links, a full-size shot and complete text', (p) => {
